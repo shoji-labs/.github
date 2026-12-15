@@ -15,7 +15,7 @@ Every piece returns objects, not text.
 [![PwrSvg](https://img.shields.io/powershellgallery/v/PwrSvg?label=PwrSvg&color=c05621)](https://www.powershellgallery.com/packages/PwrSvg)
 [![ShojiTty](https://img.shields.io/nuget/v/ShojiTty?label=ShojiTty&color=4a5568)](https://www.nuget.org/packages?q=ShojiTty)
 
-<img src="https://raw.githubusercontent.com/shoji-labs/.github/main/profile/assets/demo.gif" alt="VTree browsing pictures as thumbnails, tagging five, dir $Tagged at the eXecute prompt, then claude -AttachTerminal splitting the wmux window, a hey message and ics { $myParameters } in the attached pane" width="960">
+<img src="https://raw.githubusercontent.com/shoji-labs/.github/main/profile/assets/demo.gif" alt="Inside an SSH session: wmux new, VTree browsing pictures as thumbnails and tagging five, dir $Tagged at the eXecute prompt, claude -AttachTerminal splitting the window, a hey message and ics { $myParameters } in the attached pane, then Ctrl-B d and wmux attach showing everything still running" width="960">
 
 </div>
 
@@ -23,50 +23,35 @@ Every piece returns objects, not text.
 
 ## One window, the whole workflow
 
-The film above, step by step: a file manager, a live prompt and a coding agent that
-works in the same PowerShell session you do.
+The film above, step by step, on a Windows machine reached over SSH: a file manager, a live
+prompt and a coding agent that works in the same PowerShell session you do.
 
 ```powershell
-wmux new -s work           # 1. a session that survives closing the window, or an SSH drop
-vtree                      # 2. the prompt becomes an XTreeGold-style file manager (or Alt+Z)
-                           # 3. press x: eXecute opens your real prompt in a pane
+wmux new -s demo           # 1. a session that outlives the SSH connection
+vtree                      # 2. the prompt becomes an XTreeGold-style file manager
+                           #    Alt+F: thumbnails; t: tag; x: eXecute opens a real prompt
+dir $Tagged                # 3. the tagged pictures, as paths
 claude -AttachTerminal     # 4. Claude Code starts, and the window splits
+hey -Wait 'Please give me the parameters for Get-Forecast from this repo and place them in $myParameters'
+ics { $myParameters }      # 5. the agent's variable, read in your pane
+                           # 6. Ctrl-B d detaches...
+wmux attach -t demo        #    ...and everything is still running
 ```
 
-What you get:
-
-```
-┌─ wmux session "work" ─────────────────────────┬─ attached terminal ──────────────┐
-│ VTree   C:\src\app                  4/60      │ PS> hey which test is failing?   │
-│ ├─app                                         │ (read by the agent)              │
-│ ├─src                                         │   Invoke-Pester tests\ ...       │
-│ └─tests                     FILE  DISK  TREE  │ It is 'Parse-Config: null path'. │
-│ ─ eXecute ─────────────────────────────────── │                                  │
-│ ✻ Claude Code                                 │ PS> $failed | Format-List        │
-│ > fix the failing test                        │   (the agent's own variables)    │
-└───────────────────────────────────────────────┴──────────────────────────────────┘
-```
-
-1. **[wmux](https://github.com/shoji-labs/wmux)** holds the session. Press `Ctrl-B d`,
-   close the laptop, `wmux attach work` tomorrow: the agent is still running.
+1. **[wmux](https://github.com/shoji-labs/wmux)** holds the session. Detach, drop the SSH
+   connection, close the laptop; `wmux attach` brings back VTree and the agent mid-task.
 2. **[VTree](https://github.com/shoji-labs/VTree)** is the PowerShell prompt in file-manager
-   form. `$PWD` follows the cursor, so the agent starts where you are looking.
+   form. `$PWD` follows the cursor, and `$Tagged` is whatever you tagged, ready for any
+   command.
 3. **eXecute** (`x`) is not a fake shell: it is pwsh with PSReadLine, your history and your
    profile, running in a pane beside the tree.
 4. **[PwrAgent](https://github.com/shoji-labs/PwrAgent)** starts Claude Code with a persistent
    pwsh session as its only shell, and `-AttachTerminal` splits the window (wmux, Windows
-   Terminal or iTerm) into a second pane that **enters that same session**. You see the
-   variables the agent parks; you type `hey <message>` and it answers there; you both work on
-   the same live objects.
-
-In the film, the pictures were drawn as SVG and rendered to PNG by PwrSvg; in VTree, Alt+F
-turns the file window into thumbnails, `t` tags, and `$Tagged` is those files at the prompt:
-
-```powershell
-dir $Tagged                                                  # the tagged pictures
-hey -Wait 'Please give me the parameters for Get-Forecast from this repo and place them in $myParameters'
-ics { $myParameters }                                        # the agent's variable, in your pane
-```
+   Terminal or iTerm) into a second pane that **enters that same session**. You type
+   `hey <message>` and it answers there; `ics { }` runs in the agent's session, so the
+   objects it parks are yours to use.
+5. The pictures in the film were drawn as SVG and rendered to PNG by
+   **[PwrSvg](https://github.com/shoji-labs/PwrSvg)**.
 
 ---
 
