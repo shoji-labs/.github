@@ -15,7 +15,7 @@ Every piece returns objects, not text.
 [![PwrSvg](https://img.shields.io/powershellgallery/v/PwrSvg?label=PwrSvg&color=c05621)](https://www.powershellgallery.com/packages/PwrSvg)
 [![ShojiTty](https://img.shields.io/nuget/v/ShojiTty?label=ShojiTty&color=4a5568)](https://www.nuget.org/packages?q=ShojiTty)
 
-<img src="https://raw.githubusercontent.com/shoji-labs/VTree/main/docs/design/demo.gif" alt="VTree: the tree, the viewer, a copy job, a prompt inside, the registry, Env: and themes" width="860">
+<img src="assets/demo.gif" alt="VTree browsing pictures as thumbnails, tagging five, dir $Tagged at the eXecute prompt, then claude -AttachTerminal splitting the wmux window, a hey message and ics { $myParameters } in the attached pane" width="960">
 
 </div>
 
@@ -23,8 +23,8 @@ Every piece returns objects, not text.
 
 ## One window, the whole workflow
 
-Four commands take you from a plain shell to a file manager, a live prompt and a
-coding agent that works in the same PowerShell session you do.
+The film above, step by step: a file manager, a live prompt and a coding agent that
+works in the same PowerShell session you do.
 
 ```powershell
 wmux new -s work           # 1. a session that survives closing the window, or an SSH drop
@@ -59,11 +59,13 @@ What you get:
    variables the agent parks; you type `hey <message>` and it answers there; you both work on
    the same live objects.
 
-Then ask it to draw something:
+In the film, the pictures were drawn as SVG and rendered to PNG by PwrSvg; in VTree, Alt+F
+turns the file window into thumbnails, `t` tags, and `$Tagged` is those files at the prompt:
 
 ```powershell
-hey draw the module dependency graph as SVG in $graph
-$graph | Out-ConsoleSvg    # PwrSvg renders it in the terminal with Sixel
+dir $Tagged                                                  # the tagged pictures
+hey -Wait 'Please give me the parameters for Get-Forecast from this repo and place them in $myParameters'
+ics { $myParameters }                                        # the agent's variable, in your pane
 ```
 
 ---
