@@ -1,0 +1,269 @@
+<div align="center">
+
+# Shoji Labs
+
+### The console, taken to the next level.
+
+**An ecosystem for console UI and agentic workflows, built on PowerShell.**
+A file manager that is your prompt. A terminal multiplexer for Windows.
+Coding agents that share your shell. Graphics in the terminal.
+Every piece returns objects, not text.
+
+[![VTree](https://img.shields.io/powershellgallery/v/PwrVTree?label=VTree&color=2b6cb0)](https://www.powershellgallery.com/packages/PwrVTree)
+[![PwrAgent](https://img.shields.io/powershellgallery/v/PwrAgent?label=PwrAgent&color=6b46c1)](https://www.powershellgallery.com/packages/PwrAgent)
+[![wmux](https://img.shields.io/github/v/release/shoji-labs/wmux?label=wmux&color=2f855a)](https://github.com/shoji-labs/wmux/releases)
+[![PwrSvg](https://img.shields.io/powershellgallery/v/PwrSvg?label=PwrSvg&color=c05621)](https://www.powershellgallery.com/packages/PwrSvg)
+[![ShojiTty](https://img.shields.io/nuget/v/ShojiTty?label=ShojiTty&color=4a5568)](https://www.nuget.org/packages?q=ShojiTty)
+
+<img src="https://raw.githubusercontent.com/shoji-labs/VTree/main/docs/design/demo.gif" alt="VTree: the tree, the viewer, a copy job, a prompt inside, the registry, Env: and themes" width="860">
+
+</div>
+
+---
+
+## One window, the whole workflow
+
+Four commands take you from a plain shell to a file manager, a live prompt and a
+coding agent that works in the same PowerShell session you do.
+
+```powershell
+wmux new -s work           # 1. a session that survives closing the window, or an SSH drop
+vtree                      # 2. the prompt becomes an XTreeGold-style file manager (or Alt+Z)
+                           # 3. press x: eXecute opens your real prompt in a pane
+claude -AttachTerminal     # 4. Claude Code starts, and the window splits
+```
+
+What you get:
+
+```
+┌─ wmux session "work" ─────────────────────────┬─ attached terminal ──────────────┐
+│ VTree   C:\src\app                  4/60      │ PS> hey which test is failing?   │
+│ ├─app                                         │ (read by the agent)              │
+│ ├─src                                         │   Invoke-Pester tests\ ...       │
+│ └─tests                     FILE  DISK  TREE  │ It is 'Parse-Config: null path'. │
+│ ─ eXecute ─────────────────────────────────── │                                  │
+│ ✻ Claude Code                                 │ PS> $failed | Format-List        │
+│ > fix the failing test                        │   (the agent's own variables)    │
+└───────────────────────────────────────────────┴──────────────────────────────────┘
+```
+
+1. **[wmux](https://github.com/shoji-labs/wmux)** holds the session. Press `Ctrl-B d`,
+   close the laptop, `wmux attach work` tomorrow: the agent is still running.
+2. **[VTree](https://github.com/shoji-labs/VTree)** is the PowerShell prompt in file-manager
+   form. `$PWD` follows the cursor, so the agent starts where you are looking.
+3. **eXecute** (`x`) is not a fake shell: it is pwsh with PSReadLine, your history and your
+   profile, running in a pane beside the tree.
+4. **[PwrAgent](https://github.com/shoji-labs/PwrAgent)** starts Claude Code with a persistent
+   pwsh session as its only shell, and `-AttachTerminal` splits the window (wmux, Windows
+   Terminal or iTerm) into a second pane that **enters that same session**. You see the
+   variables the agent parks; you type `hey <message>` and it answers there; you both work on
+   the same live objects.
+
+Then ask it to draw something:
+
+```powershell
+hey draw the module dependency graph as SVG in $graph
+$graph | Out-ConsoleSvg    # PwrSvg renders it in the terminal with Sixel
+```
+
+---
+
+## The showcase
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### [VTree](https://github.com/shoji-labs/VTree)
+
+An XTreeGold / ZTreeWin-style file manager **for every PowerShell drive**, as a mode of
+the pwsh console.
+
+- The file system, the registry, `Env:`, certificates, a SQLite database, a zip: one tree.
+- `$Tagged` *is* the tagged files. Tag in the UI, `$Tagged | Remove-Item` at the prompt.
+- Command letters run the real cmdlets, with `-WhatIf` and real errors.
+- Copies and moves are `Get-Job` jobs; the tree updates while they run.
+- A viewer for files of any size: text, hex, JSON/XML/CSV as records, Markdown, syntax colours.
+- Windows, Linux, macOS, and over SSH.
+
+```powershell
+Install-PSResource PwrVTree
+vtree
+```
+
+</td>
+<td width="50%" valign="top">
+
+<img src="https://raw.githubusercontent.com/shoji-labs/VTree/main/docs/design/drive-consoles.png" alt="VTree with two eXecute consoles on the C: drive" width="100%">
+
+<img src="https://raw.githubusercontent.com/shoji-labs/VTree/main/docs/design/own-console-tui.png" alt="vim running inside a VTree pane under the tree" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### [wmux](https://github.com/shoji-labs/wmux)
+
+**tmux for Windows.** Built on ConPTY, written in Rust.
+
+- Detach, close the window, reattach later: the shell keeps running.
+- Survives a dropped SSH connection.
+- Windows and panes with tmux's keys, targets and formats; ships as `tmux.exe` too, so tools
+  written for tmux just work.
+- `wmux run` executes PowerShell in a session and returns **objects**, not screen-scraped
+  text. A script, or an agent, gets a shell that remembers.
+- `--legacy` hosts classic console programs; `default-host` makes it the Windows terminal.
+
+```powershell
+winget install HomeOps.wmux
+Install-PSResource PwrTmux   # wmux run → real objects
+```
+
+</td>
+<td width="50%" valign="top">
+
+### [PwrAgent](https://github.com/shoji-labs/PwrAgent)
+
+**Every console coding agent, native to PowerShell.**
+
+| Alias | Agent |
+|---|---|
+| `claude` | Claude Code |
+| `codex` | Codex CLI |
+| `copilot` | GitHub Copilot CLI |
+| `agy` | Antigravity CLI |
+| `grok` | Grok Build |
+| `qwen` | Qwen Code |
+| `opencode` | opencode |
+
+- One persistent pwsh session as an MCP server replaces each agent's throwaway shell.
+- Skills shipped by your modules are linked in and loaded on demand, not pasted into every
+  request.
+- `-AttachTerminal` shares the session with you; `-Happier` drives it from a phone;
+  `-Local` runs it on your own GPU through ollama.
+
+```powershell
+Install-Module PwrAgent
+claude -AttachTerminal
+```
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### [PwrSvg](https://github.com/shoji-labs/PwrSvg)
+
+**SVG straight to the terminal.** SkiaSharp rendering, Sixel output, no files in between.
+
+```powershell
+Install-Module PwrSvg
+"<svg width='100' height='100'>
+   <circle cx='50' cy='50' r='40' fill='#ff6b6b'/>
+ </svg>" | Out-ConsoleSvg
+
+ConvertTo-Png -Path logo.svg -OutFile logo.png -Width 512
+```
+
+Charts, diagrams and badges an agent writes as SVG become pictures in the same pane.
+
+</td>
+<td width="50%" valign="top">
+
+### [ShojiTty](https://github.com/shoji-labs/ShojiTty)
+
+**The console UI framework under VTree**, for any .NET 8+ app. No PowerShell dependency,
+NativeAOT clean.
+
+<img src="https://raw.githubusercontent.com/shoji-labs/infrastructure/main/assets/shojitty/windows-and-console.png" alt="A data viewer beside a live PowerShell console, each in its own window" width="100%">
+
+Transactional VT output, a portable pseudo console (ConPTY and Unix PTY), controls, layout,
+themes, overlapping windows, Markdown and TextMate syntax colouring.
+
+```powershell
+dotnet add package ShojiTty
+```
+
+</td>
+</tr>
+</table>
+
+---
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    subgraph Session["wmux session (survives close and SSH drops)"]
+        VT["VTree<br/>file manager = your prompt"]
+        EX["eXecute pane<br/>pwsh + PSReadLine"]
+        CL["claude / codex / copilot ...<br/>via PwrAgent"]
+        AT["attached terminal<br/>hey, shared variables"]
+    end
+    MCP[("persistent pwsh session<br/>(Pwsh MCP server)")]
+    VT -- x --> EX
+    EX -- "claude -AttachTerminal" --> CL
+    CL <--> MCP
+    AT <--> MCP
+    CL -. "split-window" .-> AT
+    TTY["ShojiTty<br/>controls, PTY, VT"] --> VT
+    SVG["PwrSvg<br/>Out-ConsoleSvg"] --> AT
+    PROV["PwrSqlite / PwrArchive<br/>drives"] --> VT
+```
+
+## The principles
+
+- **Objects, not text.** `wmux run` deserialises CLIXML; PwrCortex returns a live
+  `[Process]`; PwrGit and PwrUnifi return typed rows with lazy detail. Agents read less and
+  get more right.
+- **Everything is a drive.** A database, an archive, the registry: browsed with
+  `Get-ChildItem`, shown by VTree, scripted by the agent with the same cmdlets.
+- **The agent shares your session.** No cold shell per command, no copy-paste between
+  windows: what it computes is a variable you can pipe.
+- **Teach with skills, not prompts.** A module ships `skills/<name>/SKILL.md`; PwrAgent links
+  it, and the agent pays for it only when a task needs it.
+- **Secrets by reference.** Modules persist an `op://` reference, never the secret.
+
+---
+
+## Everything in the lab
+
+| | Repository | What it does |
+|---|---|---|
+| **Console UI** | [VTree](https://github.com/shoji-labs/VTree) | XTreeGold-style file manager for every PowerShell drive |
+| | [ShojiTty](https://github.com/shoji-labs/ShojiTty) | .NET console UI framework: surfaces, controls, PTY, themes, windows |
+| | [wmux](https://github.com/shoji-labs/wmux) | Terminal session persistence and panes for Windows |
+| | [PwrTmux](https://github.com/shoji-labs/PwrTmux) | PowerShell front end for wmux: `wmux run` returns objects |
+| | [PwrSvg](https://github.com/shoji-labs/PwrSvg) | SVG to PNG and to Sixel in the terminal |
+| **Agentic** | [PwrAgent](https://github.com/shoji-labs/PwrAgent) | Claude Code, Codex, Copilot and more, with a shared persistent pwsh session |
+| | [PwrCortex](https://github.com/shoji-labs/PwrCortex) | LLM agent and swarm engine whose results are real .NET objects |
+| | [PwrGit](https://github.com/shoji-labs/PwrGit) | Git queries and PR threads as lean objects, to keep agent context small |
+| **Providers** | [PwrSqlite](https://github.com/shoji-labs/PwrSqlite) | A SQLite database as a PowerShell drive |
+| | [PwrArchive](https://github.com/shoji-labs/PwrArchive) | zip, tar and gz mounted as read-only drives |
+| | [PwrSearch](https://github.com/shoji-labs/PwrSearch) | Fast directory search and `go` navigation for huge trees |
+| **Shell** | [PwrOnePass](https://github.com/shoji-labs/PwrOnePass) | 1Password references, one biometric unlock per machine |
+| | [PwrSudo](https://github.com/shoji-labs/PwrSudo) | `sudo` for PowerShell |
+| **Home and devices** | [PwrHass](https://github.com/shoji-labs/PwrHass) | Home Assistant states and service calls |
+| | [PwrUnifi](https://github.com/shoji-labs/PwrUnifi) | UniFi Network and Protect: sites, users, cameras, clips |
+| | [PwrPrusa](https://github.com/shoji-labs/PwrPrusa) | PrusaLink: printer status, jobs and uploads |
+| | [PwrImmich](https://github.com/shoji-labs/PwrImmich) | Immich search mapped to the originals on your share |
+| **Build** | [infrastructure](https://github.com/shoji-labs/infrastructure) | Shared CI, release-please and NativeAOT workflows |
+
+## Get started
+
+```powershell
+winget install HomeOps.wmux
+Install-PSResource PwrVTree, PwrAgent, PwrTmux, PwrSvg
+
+wmux new -s work
+vtree
+# x, then:
+claude -AttachTerminal
+```
+
+<div align="center">
+
+<sub>MIT licensed. Windows, Linux and macOS, PowerShell 7.6+. Made with care in the console.</sub>
+
+</div>
