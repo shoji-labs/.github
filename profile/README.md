@@ -15,7 +15,7 @@ Every piece returns objects, not text.
 [![PwrSvg](https://img.shields.io/powershellgallery/v/PwrSvg?label=PwrSvg&color=c05621)](https://www.powershellgallery.com/packages/PwrSvg)
 [![ShojiTty](https://img.shields.io/nuget/v/ShojiTty?label=ShojiTty&color=4a5568)](https://www.nuget.org/packages?q=ShojiTty)
 
-<img src="assets/demo.gif" alt="VTree browsing pictures as thumbnails, tagging five, dir $Tagged at the eXecute prompt, then claude -AttachTerminal splitting the wmux window, a hey message and ics { $myParameters } in the attached pane" width="960">
+<img src="https://raw.githubusercontent.com/shoji-labs/.github/main/profile/assets/demo.gif" alt="VTree browsing pictures as thumbnails, tagging five, dir $Tagged at the eXecute prompt, then claude -AttachTerminal splitting the wmux window, a hey message and ics { $myParameters } in the attached pane" width="960">
 
 </div>
 
